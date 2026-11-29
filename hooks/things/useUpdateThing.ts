@@ -4,7 +4,7 @@ import { Thing, UpdateThingData } from '@/types/Thing';
 export function useUpdateThing(userUuid: string) {
    const queryClient = useQueryClient();
 
-   return useMutation<Thing, Error, UpdateThingData>({
+   const updateThing = useMutation<Thing, Error, UpdateThingData>({
       mutationFn: async (updatedThing: UpdateThingData) => {
          const { _id, ...data } = updatedThing;
 
@@ -65,4 +65,32 @@ export function useUpdateThing(userUuid: string) {
          queryClient.invalidateQueries({ queryKey: ['things', userUuid] });
       }
    });
+
+   const handleNumberEdit = (thingId: string, value: string) => {
+      updateThing.mutate({
+         _id: thingId,
+         times: parseInt(value)
+      });
+   };
+
+   const handleRatingEdit = (thingId: string, value: number) => {
+      updateThing.mutate({
+         _id: thingId,
+         rating: value
+      });
+   };
+
+   const handleStatusEdit = (thingId: string, value: string) => {
+      updateThing.mutate({
+         _id: thingId,
+         status: parseInt(value)
+      });
+   };
+
+   return {
+      // updateThing,
+      handleNumberEdit,
+      handleRatingEdit,
+      handleStatusEdit
+   };
 }

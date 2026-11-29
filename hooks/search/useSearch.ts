@@ -79,6 +79,7 @@ const useSearch = () => {
 
          return response.json() as Promise<SearchDocument>;
       },
+      staleTime: 1000 * 60 * 60 * 5, // 5 hours
       enabled: !!formData.term // Only run the query if a search term exists
    });
 

@@ -16,52 +16,34 @@ export default function ThingModalToolbar({
    const { type, status, times, rating } = thing;
 
    // instantiate the updateThing hook with the userUuid
-   const updateThing = useUpdateThing(userUuid);
+   const { handleNumberEdit, handleRatingEdit, handleStatusEdit } =
+      useUpdateThing(userUuid);
 
    const { data: statusMap } = useGetStatusMap();
    const typeStatuses = type ? statusMap?.[type] : statusMap?.default;
 
-   const handleNumberEdit = (value: string) => {
-      console.log('Number edited:', value);
-      updateThing.mutate({
-         _id: thing._id,
-         times: parseInt(value)
-      });
-   };
-
-   const handleRatingEdit = (value: number) => {
-      updateThing.mutate({
-         _id: thing._id, // Use the Thing's ID
-         rating: value // Update the rating
-      });
-   };
-   const handleStatusEdit = (value: string) => {
-      console.log('Status edited:', parseInt(value));
-      updateThing.mutate({
-         _id: thing._id,
-         status: parseInt(value)
-      });
-   };
-
    return (
-      <>
-         <Toolbar
-            orientation="horizontal"
-            className="flex w-full min-w-max flex-col gap-4 rounded-md bg-[var(--bb-surface-a20)] p-2.5 shadow-[-1px_4px_8px_0] shadow-black/70 md:flex-row md:items-center">
-            <div className="flex items-center gap-4">
-               <Select
-                  options={typeStatuses}
-                  initialSelection={status}
-                  handleEdit={handleStatusEdit}
-               />
-               {times && <Number value={times} handleEdit={handleNumberEdit} />}
-            </div>
-            <Rating
-               rating={rating || 0}
-               editable={true}
-               handleEdit={handleRatingEdit}
+      <Toolbar
+         orientation="horizontal"
+         className="flex w-full min-w-max flex-col gap-4 rounded-md bg-[var(--bb-surface-a20)] p-2.5 shadow-[-1px_4px_8px_0] shadow-black/70 md:flex-row md:items-center">
+         <div className="flex items-center gap-4">
+            <Select
+               options={typeStatuses}
+               initialSelection={status}
+               handleEdit={value => handleStatusEdit(thing._id, value)}
             />
-         </Toolbar>
-      </>
+            {times && (
+               <Number
+                  value={times}
+                  handleEdit={value => handleNumberEdit(thing._id, value)}
+               />
+            )}
+         </div>
+         <Rating
+            rating={rating || 0}
+            editable={true}
+            handleEdit={value => handleRatingEdit(thing._id, value)}
+         />
+      </Toolbar>
    );
 }
